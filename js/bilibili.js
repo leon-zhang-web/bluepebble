@@ -50,21 +50,17 @@
       return kept;
     }
 
-    if (path.includes("/splash/")) {
-      drop(root.data, ["show", "preload", "account", "event_list", "list", "brand_list", "splash_list"]);
-    } else {
-      for (const key of ["data", "result"]) {
-        const data = root[key];
-        if (Array.isArray(data)) root[key] = filter(data, 0);
-        if (!object(data)) continue;
-        for (const list of ["item", "items", "list", "cards", "card_list", "modules",
-                            "relates", "related", "result", "replies", "hots"]) {
-          if (Array.isArray(data[list])) data[list] = filter(data[list], 0);
-        }
-        if (path.includes("/reply")) drop(data, ["cm", "ad"]);
-        if (path.includes("/view")) drop(data, ["cms", "cm_config", "cm_under_player", "cm_ipad"]);
-        if (path.endsWith("/getInfoByRoom")) drop(data, ["activity_banner_info"]);
+    for (const key of ["data", "result"]) {
+      const data = root[key];
+      if (Array.isArray(data)) root[key] = filter(data, 0);
+      if (!object(data)) continue;
+      for (const list of ["item", "items", "list", "cards", "card_list", "modules",
+                          "relates", "related", "result", "replies", "hots"]) {
+        if (Array.isArray(data[list])) data[list] = filter(data[list], 0);
       }
+      if (path.includes("/reply")) drop(data, ["cm", "ad"]);
+      if (path.includes("/view")) drop(data, ["cms", "cm_config", "cm_under_player", "cm_ipad"]);
+      if (path.endsWith("/getInfoByRoom")) drop(data, ["activity_banner_info"]);
     }
     return changed;
   }

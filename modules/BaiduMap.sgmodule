@@ -1,10 +1,17 @@
 #!name=百度地图开屏去广告
-#!desc=拦截地图广告下发请求，可能同时移除该接口中的横幅。
+#!desc=过滤地图广告下发与开屏素材。百度共享广告域名也会影响其他使用它们的应用。
 #!homepage=https://github.com/leon-zhang-web/bluepebble
 
+[Rule]
+# 仅限广告服务，不拦截地图服务、定位或 HTTP DNS。
+DOMAIN,afd.baidu.com,REJECT
+DOMAIN,afdconf.baidu.com,REJECT
+
 [URL Rewrite]
-# 仅匹配完整的 qt=ads 参数，保留地址检索、路线规划、定位及导航。
-^https?://newclient\.map\.baidu\.com/client/phpui2/?\?(?:[^&#]*&)*qt=ads(?:&|$) - reject
+# 精确匹配 qt=ads，保留检索、路线规划、定位及导航。
+^https?://newclient\.map\.baidu\.com(?::(?:80|443))?/client/phpui2/?\?(?:[^&#]*&)*qt=ads(?:&|$) - reject
+# 已缓存素材地址时，单独拦截图片或视频下载，保留普通静态资源。
+^https?://dss0\.bdstatic\.com(?::(?:80|443))?/(?:[^/?#]+/)*tam-ogel/[^?#]+\.(?:jpg|jpeg|png|webp|mp4)(?:\?|$) - reject
 
 [MITM]
-hostname = %APPEND% newclient.map.baidu.com
+hostname = %APPEND% newclient.map.baidu.com,dss0.bdstatic.com

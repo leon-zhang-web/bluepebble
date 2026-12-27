@@ -70,6 +70,37 @@ class AppTests(unittest.TestCase):
             self.assertEqual(routes(disk, url), [], url)
         self.assertEqual(routes(disk, "https://sdk.1rtb.net/"), ["REJECT"])
 
+    def test_map_ad_delivery(self):
+        maps = (ROOT / "modules/BaiduMap.sgmodule").read_text(encoding="utf-8")
+        for host in ("afd.baidu.com", "afdconf.baidu.com"):
+            self.assertEqual(routes(maps, "https://" + host + "/afd/entry?action=query"), ["REJECT"])
+        base = "https://dss0.bdstatic.com/path/tam-ogel/"
+        for name in ("intro.jpg", "video.mp4?from=1", "assets/image.webp"):
+            self.assertEqual(routes(maps, base + name), ["reject"])
+        for url in ("https://dss0.bdstatic.com/map/tile.jpg", base + "meta.json",
+                    "https://dss0.bdstatic.com/other?q=/tam-ogel/p.jpg",
+                    "https://map.baidu.com/tam-ogel/1.jpg", "https://lc.map.baidu.com/",
+                    "https://afd.baidu.com.test/", "https://httpdns.baidubce.com/"):
+            self.assertEqual(routes(maps, url), [], url)
+
+    def test_splash_routes(self):
+        for host in ("app.bilibili.com", "app.biliapi.net", "app.biliapi.com"):
+            for path in ("list", "show", "brand/list", "event/list2", "event/list"):
+                for port in ("", ":443"):
+                    for tail in ("", "?build=1", "/?ts=1"):
+                        url = f"https://{host}{port}/x/v2/splash/{path}{tail}"
+                        self.assertEqual(routes(BILI, url), ["reject-dict"], url)
+        prefix = "https://upos-sz-static.bilivideo.com/ssaxcode/89/jl/"
+        img = "https://i0.hdslb.com/bfs/"
+        for url in (prefix + "a1234-1-SPLASH.mp4?token=1",
+                    "http://192.0.2.8:8000/v1/resource/a1234-1-SPLASH",
+                    img + "sycp/creative_img/202608/ad.webp"):
+            self.assertEqual(routes(BILI, url), ["reject"], url)
+        for url in (prefix + "a1234-1-VIDEO.mp4", prefix + "x-1-SPLASH-extra.mp4",
+                    img + "archive/cover.webp", img + "face/avatar.jpg",
+                    APP + "/x/v2/splash/brand/listing", APP + "/x/v2/splash/list/history"):
+            self.assertEqual(routes(BILI, url), [], url)
+
     def test_bili_scope(self):
         self.assertEqual(routes(BILI, APP + "/x/v2/splash/show?a=1"), ["reject-dict"])
         self.assertEqual(routes(BILI, WEB + "/x/vip/ads/materials"), ["reject-dict"])
@@ -118,10 +149,6 @@ class AppTests(unittest.TestCase):
             self.assertEqual(routes(BILI, url), ["bili-" + route], url)
             cases.append((url, raw if isinstance(raw, str) else json.dumps(raw), status, expected))
 
-        for name in ("list", "brand/list", "event/list2"):
-            case(APP + "/x/v2/splash/" + name + "?v=1", "app",
-                 {"code": 0, "data": {"show": [1], "preload": [2], "event_list": [3], "ttl": 8}},
-                 {"code": 0, "data": {"ttl": 8}})
         video = {"card_goto": "av", "aid": 9223372036854775806, "ad_info": {"tag": 1}, "title": "广告研究"}
         ad = {"card_type": "cm_v2", "card_goto": "ad_av"}
         feed = APP + "/x/v2/feed/index"

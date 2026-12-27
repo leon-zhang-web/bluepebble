@@ -28,15 +28,23 @@ https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/all.sgmodule
 
 以下三个模块使用[合成样本测试](../tests/test_apps.py)，尚未经过 iOS 真机验证。遇到问题时可停用合集，分别启用独立模块定位原因。
 
+### 更新后仍有开屏广告
+
+1. 确认启用的是本页的订阅地址。旧账号的合集不会同步本仓库。手动更新模块，查看模块内容中是否已有 `tam-ogel` 和 `-SPLASH` 两个标记。
+2. 检查 Shadowrocket 的全局路由是否为「配置」，并核对当前配置的 HTTPS 解密与证书信任状态。[使用手册](https://lowertop.github.io/Shadowrocket/)说明了重写拒绝策略在其他路由模式下的限制。
+3. 重新连接，彻底关闭应用后再打开。如果仍有广告，请仅反馈应用版本、是否有跳过按钮以及连接记录中的域名和命中情况。无需提供位置、查询参数、账号或完整抓包。本地缓存的素材不一定触发网络请求。
+
 ### B 站
 
-拦截开屏展示与广告素材请求，清理开屏预加载。过滤首页、短视频、搜索、动态、视频相关推荐、评论和直播间中有明确标记的广告。按接口处理 JSON 和 gRPC，保留普通视频、弹幕与播放地址。仅对列出的 gRPC 请求协商未压缩响应，遇到压缩帧、多帧、异常数据或不支持的结构时原样放行。响应上限 4 MiB。视频内嵌推广无法通过这些规则过滤。
+对开屏展示、预加载、品牌和活动接口直接返回空对象。会同时跳过部分节日启动动画。新增解密主机 `upos-sz-static.bilivideo.com` 和 `i0.hdslb.com`，仅按开屏视频文件名和广告创意路径拦截素材。参考[开屏请求记录](https://github.com/UserC23/bilibili-ads-loon)及[素材地址样例](https://github.com/pskdje/bilibili-API-collect/blob/main/docs/APP_widget/splash.md)。
+
+过滤首页、短视频、搜索、动态、视频相关推荐、评论和直播间中有明确标记的广告。按接口处理 JSON 和 gRPC，保留普通视频、弹幕与播放地址。仅对列出的 gRPC 请求协商未压缩响应，遇到压缩帧、多帧、异常数据或不支持的结构时原样放行。响应上限 4 MiB。视频内嵌推广无法通过这些规则过滤。
 
 接口参考 [Biliverse 的响应处理](https://github.com/Biliverse/ADBlock/blob/main/src/process/Response.mjs) 和 [Protobuf 定义](https://github.com/Biliverse/protobuf)。
 
 ### 百度地图
 
-仅拦截 `newclient.map.baidu.com/client/phpui2/` 的 `qt=ads` 请求。该接口也可能下发横幅，拦截后可能一并消失。保留检索、定位、路线规划与导航请求。接口参考 [app2smile 的地图模块](https://github.com/app2smile/rules/blob/master/module/baidumap.sgmodule)。
+拦截 `newclient.map.baidu.com` 上的 `qt=ads` 请求，并解密 `dss0.bdstatic.com`，匹配 `tam-ogel` 路径下的图片和视频。另有两条百度共享广告域名规则，`afd.baidu.com` 和 `afdconf.baidu.com`。这些规则也可能影响地图横幅及其他百度应用的广告。未拦截整个地图、定位或 DNS 服务。参考 [app2smile 的地图模块](https://github.com/app2smile/rules/blob/master/module/baidumap.sgmodule)和 [fmz200 的地图规则](https://github.com/fmz200/wool_scripts/blob/main/Shadowrocket/module/split/partB/BaiduMaps.srmodule)。
 
 ### 百度网盘
 

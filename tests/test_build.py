@@ -86,6 +86,10 @@ hostname=%APPEND% shared.example.com,b.example.com,*.cdn.example.com
         for module in (build.ROOT / "modules").glob("*.sgmodule"):
             self.assertIn(module.stem, result)
         self.assertIn("DOMAIN-SUFFIX,zhihu.xmcimg.com,REJECT", result)
+        hosts = set(result.split("hostname = %APPEND% ")[1].strip().split(","))
+        self.assertTrue({"app.bilibili.com", "upos-sz-static.bilivideo.com", "i0.hdslb.com",
+                         "newclient.map.baidu.com", "dss0.bdstatic.com"} <= hosts)
+        self.assertIn("DOMAIN,afd.baidu.com,REJECT", result)
         self.assertNotIn(build.RAW + "main/js/", result)
         self.assertRegex(result, re.escape(build.RAW) + r"[0-9a-f]{40}/js/zhihu\.js")
         for path in ("README.md", "modules/README.md"):
