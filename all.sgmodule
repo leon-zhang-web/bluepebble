@@ -4,15 +4,21 @@
 # 由 scripts/build.py 生成，请修改 modules/ 下的源文件。
 
 [Rule]
+DOMAIN,afd.baidu.com,REJECT
+DOMAIN,afdconf.baidu.com,REJECT
 DOMAIN,sdk.1rtb.net,REJECT
 DOMAIN,sdklog.zhangyuyidong.cn,REJECT
 DOMAIN-SUFFIX,zhihu.xmcimg.com,REJECT
 
 [URL Rewrite]
-^https?://newclient\.map\.baidu\.com/client/phpui2/?\?(?:[^&#]*&)*qt=ads(?:&|$) - reject
+^https?://newclient\.map\.baidu\.com(?::(?:80|443))?/client/phpui2/?\?(?:[^&#]*&)*qt=ads(?:&|$) - reject
+^https?://dss0\.bdstatic\.com(?::(?:80|443))?/(?:[^/?#]+/)*tam-ogel/[^?#]+\.(?:jpg|jpeg|png|webp|mp4)(?:\?|$) - reject
 ^https?://pan\.baidu\.com/rest/\d+\.\d+/pcs/adx?(?:/|\?|$) - reject-dict
 ^https?://issuecdn\.baidupcs\.com/issue/netdisk/(?:guanggao|ts_ad)(?:/|\?|$) - reject
-^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/splash/show/?(?:\?|$) - reject-dict
+^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))(?::(?:80|443))?/x/v2/splash/(?:show|list|brand/list|event/list2?)/?(?:\?|$) - reject-dict
+^https?://upos-sz-static\.bilivideo\.com(?::(?:80|443))?/ssaxcode/[\w-]+/[\w-]+/[\w-]+-\d+-SPLASH(?:\.mp4)?(?:\?|$) - reject
+^http://(?:\d{1,3}\.){3}\d{1,3}:8000/v1/resource/[\w-]+-\d+-SPLASH(?:\.mp4)?(?:\?|$) - reject
+^https?://i0\.hdslb\.com(?::(?:80|443))?/bfs/sycp/creative_img/[^?#]+\.(?:webp|png|jpe?g|gif|json)(?:\?|$) - reject
 ^https?://api\.(?:bilibili\.com|biliapi\.net)/x/vip/ads/materials/?(?:\?|$) - reject-dict
 ^https?://(api|www)\.zhihu\.com/commercial_api/((real_time_)?launch(_v\d+)?|app_float_layer|banners(_v\d+)?/[\w-]+|answer/\d+/bottom(-v\d+)?)/?(\?|$) - reject-dict
 ^https?://api\.zhihu\.com/(ad-style-service/request|ad|fringe/ad|bazaar/float_window)/?(\?|$) - reject-dict
@@ -23,10 +29,10 @@ DOMAIN-SUFFIX,zhihu.xmcimg.com,REJECT
 http-request ^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:app\.(?:view(?:unite)?\.v1\.View/(?:View|RelatesFeed)|dynamic\.v2\.Dynamic/Dyn(?:All|Video))|main\.community\.reply\.v1\.Reply/MainList|polymer\.app\.search\.v1\.Search/SearchAll)(?:\?|$) header-replace grpc-accept-encoding identity
 
 [Script]
-bili-app = type=http-response,pattern=^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/(?:splash/(?:list|brand/list|event/list2?)|feed/index(?:/(?:relate/)?story)?|search/(?:square|type|search)|view(?:/related)?)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/0b415b2559c6ba8bb6cab4912daccd2633da45ec/js/bilibili.js
-bili-web = type=http-response,pattern=^https?://api\.(?:bilibili\.com|biliapi\.net)/(?:x/(?:web-interface/(?:wbi/)?(?:index/top/feed/rcmd|search/(?:all/v2|type)|archive/related)|polymer/web-dynamic/v1/feed/all|v2/reply(?:/wbi)?(?:/main|/reply)?)|pgc/page/(?:cinema/tab|bangumi))/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/0b415b2559c6ba8bb6cab4912daccd2633da45ec/js/bilibili.js
-bili-dynamic = type=http-response,pattern=^https?://api\.vc\.bilibili\.com/dynamic_svr/v1/dynamic_svr/dynamic_(?:history|new)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/0b415b2559c6ba8bb6cab4912daccd2633da45ec/js/bilibili.js
-bili-live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app-room/v1/index/getInfoByRoom|app-interface/v2/index/feed)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/0b415b2559c6ba8bb6cab4912daccd2633da45ec/js/bilibili.js
+bili-app = type=http-response,pattern=^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/(?:feed/index(?:/(?:relate/)?story)?|search/(?:square|type|search)|view(?:/related)?)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/66b8ffb8a70b2104f0983c7dfa719b9e4006f07c/js/bilibili.js
+bili-web = type=http-response,pattern=^https?://api\.(?:bilibili\.com|biliapi\.net)/(?:x/(?:web-interface/(?:wbi/)?(?:index/top/feed/rcmd|search/(?:all/v2|type)|archive/related)|polymer/web-dynamic/v1/feed/all|v2/reply(?:/wbi)?(?:/main|/reply)?)|pgc/page/(?:cinema/tab|bangumi))/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/66b8ffb8a70b2104f0983c7dfa719b9e4006f07c/js/bilibili.js
+bili-dynamic = type=http-response,pattern=^https?://api\.vc\.bilibili\.com/dynamic_svr/v1/dynamic_svr/dynamic_(?:history|new)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/66b8ffb8a70b2104f0983c7dfa719b9e4006f07c/js/bilibili.js
+bili-live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app-room/v1/index/getInfoByRoom|app-interface/v2/index/feed)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/66b8ffb8a70b2104f0983c7dfa719b9e4006f07c/js/bilibili.js
 bili-grpc = type=http-response,pattern=^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:app\.(?:view(?:unite)?\.v1\.View/(?:View|RelatesFeed)|dynamic\.v2\.Dynamic/Dyn(?:All|Video))|main\.community\.reply\.v1\.Reply/MainList|polymer\.app\.search\.v1\.Search/SearchAll)(?:\?|$),requires-body=1,binary-body-mode=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/0b415b2559c6ba8bb6cab4912daccd2633da45ec/js/bilibili-grpc.js
 zhihu-feed = type=http-response,pattern=^https?://(api|web-render|www)\.zhihu\.com/(api/v\d+/)?(topstory(?=\?(action|feed_type)=)|topstory/(recommend|hot-lists?(/[\w-]+)?)|moments(_v\d+)?(/recommend)?|feeds/topstory)/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
 zhihu-search = type=http-response,pattern=^https?://(api\.zhihu\.com/(api/v\d+/|v\d+/)?|www\.zhihu\.com/api/v\d+/)search(_v\d+)?(/(preset_words|recommend_query|related_queries(/answer)?|suggest|search_v\d+))?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
@@ -37,4 +43,4 @@ zhihu-related = type=http-response,pattern=^https?://(api|www|zhuanlan)\.zhihu\.
 zhihu-comments = type=http-response,pattern=^https?://(api|www)\.zhihu\.com/(api/v\d+/)?(comment_v\d+/)?(answers|questions|articles|pins|comments?)/\d+/(root_|child_|abstract_)?comments?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
 
 [MITM]
-hostname = %APPEND% newclient.map.baidu.com,pan.baidu.com,issuecdn.baidupcs.com,app.bilibili.com,app.biliapi.net,app.biliapi.com,api.bilibili.com,api.biliapi.net,api.vc.bilibili.com,api.live.bilibili.com,grpc.biliapi.net,api.zhihu.com,www.zhihu.com,web-render.zhihu.com,page-info.zhihu.com,zhuanlan.zhihu.com
+hostname = %APPEND% newclient.map.baidu.com,dss0.bdstatic.com,pan.baidu.com,issuecdn.baidupcs.com,app.bilibili.com,app.biliapi.net,app.biliapi.com,api.bilibili.com,api.biliapi.net,api.vc.bilibili.com,api.live.bilibili.com,grpc.biliapi.net,upos-sz-static.bilivideo.com,i0.hdslb.com,api.zhihu.com,www.zhihu.com,web-render.zhihu.com,page-info.zhihu.com,zhuanlan.zhihu.com
