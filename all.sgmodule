@@ -1,16 +1,28 @@
 #!name=Blue Pebble
-#!desc=全量合集 · BaiduMap、BaiduNetdisk、Bilibili、ZhihuBlock
+#!desc=全量合集 · AMap、BaiduMap、BaiduNetdisk、Bilibili、Meituan、QQMusic、ZhihuBlock
 #!homepage=https://github.com/leon-zhang-web/bluepebble
 # 由 scripts/build.py 生成，请修改 modules/ 下的源文件。
 
 [Rule]
+DOMAIN,optimus-ads.amap.com,REJECT
+DOMAIN,optimus-ads.amap.com.w.alikunlun.com,REJECT
 DOMAIN,afd.baidu.com,REJECT
 DOMAIN,afdconf.baidu.com,REJECT
 DOMAIN,sdk.1rtb.net,REJECT
 DOMAIN,sdklog.zhangyuyidong.cn,REJECT
+DOMAIN,mads.meituan.com,REJECT
+DOMAIN,ad.e.waimai.sankuai.com,REJECT
+DOMAIN,tmead.y.qq.com,REJECT
+DOMAIN,tmeadbak.y.qq.com,REJECT
+DOMAIN,tmeadcomm.y.qq.com,REJECT
+DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,adcdn.tencentmusic.com,REJECT
+DOMAIN,adcdn6.tencentmusic.com,REJECT
 DOMAIN-SUFFIX,zhihu.xmcimg.com,REJECT
 
 [URL Rewrite]
+^https?://(?:m5|amap-aos-info-nogw)\.amap\.com(?::(?:80|443))?/ws/(?:valueadded|aos)/alimama/splash_screen(?:_rt)?(?:/|\?|$) - reject-dict
+^https?://m5\.amap\.com(?::(?:80|443))?/ws/shield/dsp/app/startup/init/?(?:\?|$) - reject-dict
 ^https?://newclient\.map\.baidu\.com(?::(?:80|443))?/client/phpui2/?\?(?:[^&#]*&)*qt=ads(?:&|$) - reject
 ^https?://dss0\.bdstatic\.com(?::(?:80|443))?/(?:[^/?#]+/)*tam-ogel/[^?#]+\.(?:jpg|jpeg|png|webp|mp4)(?:\?|$) - reject
 ^https?://pan\.baidu\.com/rest/\d+\.\d+/pcs/adx?(?:/|\?|$) - reject-dict
@@ -19,6 +31,15 @@ DOMAIN-SUFFIX,zhihu.xmcimg.com,REJECT
 ^http://(?:\d{1,3}\.){3}\d{1,3}:8000/v1/resource/[\w-]+-\d+-SPLASH(?:\.mp4)?(?:\?|$) - reject
 ^https?://i[012]\.hdslb\.com(?::(?:80|443))?/bfs/(?:sycp/creative_img|sycp_brand)/[^?#]+(?:\?|$) - reject
 ^https?://api\.(?:bilibili\.com|biliapi\.net)/x/vip/ads/materials/?(?:\?|$) - reject-dict
+^https?://mall\.meituan\.com(?::(?:80|443))?/api/c/homepage/splash/?(?:\?|$) - reject-dict
+^https?://wmapi\.meituan\.com(?::(?:80|443))?/api/v\d+/(?:openscreen|startpicture)/?(?:\?|$) - reject-dict
+^https?://www\.meituan\.com(?::(?:80|443))?/api/v\d+/appstatus/?\?(?:[^&#]*&)*ad(?:=|&|$) - reject-dict
+^https?://img\.meituan\.net(?::(?:80|443))?/(?:adunion|midas|bizad|brandCpt)/[\w-]+\.(?:gif|jpe?g|png|webp)(?:\.webp)?(?:\?|$) - reject
+^https?://(?:s3plus|flowplus)\.meituan\.net(?::(?:80|443))?/v\d+/[\w-]+/linglong/[\w-]+\.(?:gif|jpe?g|png|webp|mp4)(?:\?|$) - reject
+^https?://s3plus\.meituan\.net(?::(?:80|443))?/v\d+/mss_[\w-]+/brandcpt-vedio/[\w-]+\.zip(?:\?|$) - reject
+^https?://y\.gtimg\.cn(?::(?:80|443))?/music/common/+upload/(?:t_splash_info|targeted_ads)(?:/|\?|$) - reject
+^http://(?:\d{1,3}\.){3}\d{1,3}(?::80)?/music/common/+upload/t_splash_info(?:/|\?|$) - reject
+^https?://music\.y\.qq\.com(?::(?:80|443))?/maproxy/getPbCompressAd/?(?:\?|$) - reject
 ^https?://(api|www)\.zhihu\.com/commercial_api/((real_time_)?launch(_v\d+)?|app_float_layer|banners(_v\d+)?/[\w-]+|answer/\d+/bottom(-v\d+)?)/?(\?|$) - reject-dict
 ^https?://api\.zhihu\.com/(ad-style-service/request|ad|fringe/ad|bazaar/float_window)/?(\?|$) - reject-dict
 ^https?://(api|www)\.zhihu\.com/(api/v\d+/)?brand/question/\d+/card/?(\?|$) - reject-dict
@@ -34,6 +55,7 @@ bili-web = type=http-response,pattern=^https?://api\.(?:bilibili\.com|biliapi\.n
 bili-dynamic = type=http-response,pattern=^https?://api\.vc\.bilibili\.com/dynamic_svr/v1/dynamic_svr/dynamic_(?:history|new)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/ee478a000928e27c56fb1062c38300f9162d1f13/js/bilibili.js
 bili-live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app-room/v1/index/getInfoByRoom|app-interface/v2/index/feed)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/ee478a000928e27c56fb1062c38300f9162d1f13/js/bilibili.js
 bili-grpc = type=http-response,pattern=^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:app\.(?:view(?:unite)?\.v1\.View/(?:View|RelatesFeed)|dynamic\.v2\.Dynamic/Dyn(?:All|Video))|main\.community\.reply\.v1\.Reply/MainList|polymer\.app\.search\.v1\.Search/SearchAll)(?:\?|$),requires-body=1,binary-body-mode=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/0b415b2559c6ba8bb6cab4912daccd2633da45ec/js/bilibili-grpc.js
+meituan-startup = type=http-response,pattern=^https?://wmapi\.meituan\.com(?::(?:80|443))?/api/v\d+/loadInfo/?(?:\?|$),requires-body=1,max-size=2097152,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/be68edd75b60a8a71cc69094576ca1d7b6ec9482/js/meituan.js
 zhihu-feed = type=http-response,pattern=^https?://(api|web-render|www)\.zhihu\.com/(api/v\d+/)?(topstory(?=\?(action|feed_type)=)|topstory/(recommend|hot-lists?(/[\w-]+)?)|moments(_v\d+)?(/recommend)?|feeds/topstory)/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
 zhihu-search = type=http-response,pattern=^https?://(api\.zhihu\.com/(api/v\d+/|v\d+/)?|www\.zhihu\.com/api/v\d+/)search(_v\d+)?(/(preset_words|recommend_query|related_queries(/answer)?|suggest|search_v\d+))?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
 zhihu-answers = type=http-response,pattern=^https?://(api|www)\.zhihu\.com/(api/v\d+/|v\d+/)?questions/\d+(/(feeds?|answers|related-readings))?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
@@ -43,4 +65,4 @@ zhihu-related = type=http-response,pattern=^https?://(api|www|zhuanlan)\.zhihu\.
 zhihu-comments = type=http-response,pattern=^https?://(api|www)\.zhihu\.com/(api/v\d+/)?(comment_v\d+/)?(answers|questions|articles|pins|comments?)/\d+/(root_|child_|abstract_)?comments?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
 
 [MITM]
-hostname = %APPEND% newclient.map.baidu.com,dss0.bdstatic.com,pan.baidu.com,issuecdn.baidupcs.com,app.bilibili.com,app.biliapi.net,app.biliapi.com,api.bilibili.com,api.biliapi.net,api.vc.bilibili.com,api.live.bilibili.com,grpc.biliapi.net,upos-sz-static.bilivideo.com,i0.hdslb.com,i1.hdslb.com,i2.hdslb.com,api.zhihu.com,www.zhihu.com,web-render.zhihu.com,page-info.zhihu.com,zhuanlan.zhihu.com
+hostname = %APPEND% m5.amap.com,amap-aos-info-nogw.amap.com,newclient.map.baidu.com,dss0.bdstatic.com,pan.baidu.com,issuecdn.baidupcs.com,app.bilibili.com,app.biliapi.net,app.biliapi.com,api.bilibili.com,api.biliapi.net,api.vc.bilibili.com,api.live.bilibili.com,grpc.biliapi.net,upos-sz-static.bilivideo.com,i0.hdslb.com,i1.hdslb.com,i2.hdslb.com,mall.meituan.com,www.meituan.com,wmapi.meituan.com,img.meituan.net,s3plus.meituan.net,flowplus.meituan.net,y.gtimg.cn,music.y.qq.com,api.zhihu.com,www.zhihu.com,web-render.zhihu.com,page-info.zhihu.com,zhuanlan.zhihu.com
