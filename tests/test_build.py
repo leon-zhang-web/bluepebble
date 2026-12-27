@@ -28,6 +28,8 @@ DOMAIN-SUFFIX,example.org,DIRECT
 [URL Rewrite]
 ^https://a\.example/splash - reject-dict
 ^https://b\.example/banner - reject
+[Header Rewrite]
+http-request ^https://b/ header-replace X-Test value
 [Body Rewrite]
 http-response-jq ^https://b/ 'del(.banner)'
 [Script]
@@ -53,6 +55,7 @@ hostname=%APPEND% shared.example.com,b.example.com,*.cdn.example.com
         for section, left, right in [
             ("Rule", "DOMAIN,x.test,REJECT", "DOMAIN,X.test,DIRECT"),
             ("URL Rewrite", "^https://a/ - reject", "^https://a/ - reject-dict"),
+            ("Header Rewrite", "http-request ^a header-replace X-Test a", "http-request ^a header-replace x-test b"),
             ("Body Rewrite", "http-response-jq ^a 'del(.a)'", "http-response-jq ^a 'del(.b)'"),
             ("Script", script, script.replace("a/", "b/")),
             ("Script", script, script.replace("a =", "b =").replace("a.js", "b.js")),

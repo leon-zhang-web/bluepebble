@@ -1,0 +1,15 @@
+#!name=百度网盘开屏去广告
+#!desc=拦截广告分发和开屏素材。共享广告 SDK 的域名规则也会影响使用它的其他应用。
+#!homepage=https://github.com/leon-zhang-web/bluepebble
+
+[Rule]
+DOMAIN,sdk.1rtb.net,REJECT
+DOMAIN,sdklog.zhangyuyidong.cn,REJECT
+
+[URL Rewrite]
+# 保留配置、会员、分享和文件传输接口。
+^https?://pan\.baidu\.com/rest/\d+\.\d+/pcs/adx?(?:/|\?|$) - reject-dict
+^https?://issuecdn\.baidupcs\.com/issue/netdisk/(?:guanggao|ts_ad)(?:/|\?|$) - reject
+
+[MITM]
+hostname = %APPEND% pan.baidu.com,issuecdn.baidupcs.com

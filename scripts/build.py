@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "all.sgmodule"
 REPO = "leon-zhang-web/bluepebble"
 RAW = f"https://raw.githubusercontent.com/{REPO}/"
-SECTIONS = ("Rule", "URL Rewrite", "Body Rewrite", "Script", "MITM")
+SECTIONS = ("Rule", "URL Rewrite", "Header Rewrite", "Body Rewrite", "Script", "MITM")
 
 
 @lru_cache(maxsize=None)
@@ -66,6 +66,11 @@ def entry(section, line, pin):
             raise ValueError("网络规则缺少匹配条件或策略")
         match = fields[1].casefold() if kind.startswith("DOMAIN") else fields[1]
         return [(kind, match)], tuple(fields[2:]), line
+    if section == "Header Rewrite":
+        parts = line.split(None, 4)
+        if len(parts) != 5 or parts[0] not in ("http-request", "http-response") or parts[2] != "header-replace":
+            raise ValueError("头部重写仅支持指定方向、模式、字段和值的 header-replace")
+        return [(parts[0], parts[1], parts[3].lower())], parts[4], line
     # URL rewrites use the pattern as key, body rewrites also have a direction.
     columns = 1 if section == "URL Rewrite" else 2
     parts = line.split(None, columns)

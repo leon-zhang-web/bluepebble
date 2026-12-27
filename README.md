@@ -4,7 +4,7 @@
 
 ## 全量订阅
 
-在「配置 → 模块」中添加并启用以下远程地址。当前收录知乎去广告。新增模块会随合集一起更新，无需逐个导入。
+在「配置 → 模块」中添加并启用以下远程地址。当前收录 B 站、知乎去广告，以及百度地图、百度网盘开屏去广告。新增模块会随合集一起更新，无需逐个导入。
 
 ```text
 https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/all.sgmodule

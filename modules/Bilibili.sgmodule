@@ -1,0 +1,21 @@
+#!name=哔哩哔哩去广告
+#!desc=过滤开屏、推荐、搜索、动态、视频详情、评论和直播广告。gRPC 规则需要 HTTP/2 解密。
+#!homepage=https://github.com/leon-zhang-web/bluepebble
+
+[URL Rewrite]
+^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/splash/show/?(?:\?|$) - reject-dict
+^https?://api\.(?:bilibili\.com|biliapi\.net)/x/vip/ads/materials/?(?:\?|$) - reject-dict
+
+[Header Rewrite]
+# 仅向要过滤的 gRPC 接口请求未压缩消息。
+http-request ^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:app\.(?:view(?:unite)?\.v1\.View/(?:View|RelatesFeed)|dynamic\.v2\.Dynamic/Dyn(?:All|Video))|main\.community\.reply\.v1\.Reply/MainList|polymer\.app\.search\.v1\.Search/SearchAll)(?:\?|$) header-replace grpc-accept-encoding identity
+
+[Script]
+bili-app = type=http-response,pattern=^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/(?:splash/(?:list|brand/list|event/list2?)|feed/index(?:/(?:relate/)?story)?|search/(?:square|type|search)|view(?:/related)?)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
+bili-web = type=http-response,pattern=^https?://api\.(?:bilibili\.com|biliapi\.net)/(?:x/(?:web-interface/(?:wbi/)?(?:index/top/feed/rcmd|search/(?:all/v2|type)|archive/related)|polymer/web-dynamic/v1/feed/all|v2/reply(?:/wbi)?(?:/main|/reply)?)|pgc/page/(?:cinema/tab|bangumi))/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
+bili-dynamic = type=http-response,pattern=^https?://api\.vc\.bilibili\.com/dynamic_svr/v1/dynamic_svr/dynamic_(?:history|new)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
+bili-live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/(?:app-room/v1/index/getInfoByRoom|app-interface/v2/index/feed)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
+bili-grpc = type=http-response,pattern=^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:app\.(?:view(?:unite)?\.v1\.View/(?:View|RelatesFeed)|dynamic\.v2\.Dynamic/Dyn(?:All|Video))|main\.community\.reply\.v1\.Reply/MainList|polymer\.app\.search\.v1\.Search/SearchAll)(?:\?|$),requires-body=1,binary-body-mode=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili-grpc.js
+
+[MITM]
+hostname = %APPEND% app.bilibili.com,app.biliapi.net,app.biliapi.com,api.bilibili.com,api.biliapi.net,api.vc.bilibili.com,api.live.bilibili.com,grpc.biliapi.net

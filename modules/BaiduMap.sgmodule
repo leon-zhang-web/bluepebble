@@ -1,0 +1,10 @@
+#!name=百度地图开屏去广告
+#!desc=拦截地图广告下发请求，可能同时移除该接口中的横幅。
+#!homepage=https://github.com/leon-zhang-web/bluepebble
+
+[URL Rewrite]
+# 仅匹配完整的 qt=ads 参数，保留地址检索、路线规划、定位及导航。
+^https?://newclient\.map\.baidu\.com/client/phpui2/?\?(?:[^&#]*&)*qt=ads(?:&|$) - reject
+
+[MITM]
+hostname = %APPEND% newclient.map.baidu.com
