@@ -1,6 +1,6 @@
 #!name=Blue Pebble
 #!desc=全量合集 · ZhihuBlock
-#!homepage=https://github.com/luoquanquan/bluepebble
+#!homepage=https://github.com/leon-zhang-web/bluepebble
 # 由 scripts/build.py 生成，请修改 modules/ 下的源文件。
 
 [Rule]
@@ -13,13 +13,13 @@ DOMAIN-SUFFIX,zhihu.xmcimg.com,REJECT
 ^https?://(api|www)\.zhihu\.com/(api/v\d+/)?(comment_v\d+/)?(answers|questions|articles|pins|comments)/\d+/comments/featured-comment-ad/?(\?|$) - reject-dict
 
 [Script]
-zhihu-feed = type=http-response,pattern=^https?://(api|web-render|www)\.zhihu\.com/(api/v\d+/)?(topstory(?=\?(action|feed_type)=)|topstory/(recommend|hot-lists?(/[\w-]+)?)|moments(_v\d+)?(/recommend)?|feeds/topstory)/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/luoquanquan/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
-zhihu-search = type=http-response,pattern=^https?://(api\.zhihu\.com/(api/v\d+/|v\d+/)?|www\.zhihu\.com/api/v\d+/)search(_v\d+)?(/(preset_words|recommend_query|related_queries(/answer)?|suggest|search_v\d+))?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/luoquanquan/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
-zhihu-answers = type=http-response,pattern=^https?://(api|www)\.zhihu\.com/(api/v\d+/|v\d+/)?questions/\d+(/(feeds?|answers|related-readings))?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/luoquanquan/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
-zhihu-next = type=http-response,pattern=^https?://api\.zhihu\.com/next(-data|-render)?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/luoquanquan/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
-zhihu-detail = type=http-response,pattern=^https?://(api|page-info)\.zhihu\.com/(answers|articles)/v\d+/\d+/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/luoquanquan/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
-zhihu-related = type=http-response,pattern=^https?://(api|www|zhuanlan)\.zhihu\.com/(appview/)?(api/(v\d+/)?)?(answers|articles)/\d+/(recommendations?|related-readings)/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/luoquanquan/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
-zhihu-comments = type=http-response,pattern=^https?://(api|www)\.zhihu\.com/(api/v\d+/)?(comment_v\d+/)?(answers|questions|articles|pins|comments?)/\d+/(root_|child_|abstract_)?comments?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/luoquanquan/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
+zhihu-feed = type=http-response,pattern=^https?://(api|web-render|www)\.zhihu\.com/(api/v\d+/)?(topstory(?=\?(action|feed_type)=)|topstory/(recommend|hot-lists?(/[\w-]+)?)|moments(_v\d+)?(/recommend)?|feeds/topstory)/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
+zhihu-search = type=http-response,pattern=^https?://(api\.zhihu\.com/(api/v\d+/|v\d+/)?|www\.zhihu\.com/api/v\d+/)search(_v\d+)?(/(preset_words|recommend_query|related_queries(/answer)?|suggest|search_v\d+))?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
+zhihu-answers = type=http-response,pattern=^https?://(api|www)\.zhihu\.com/(api/v\d+/|v\d+/)?questions/\d+(/(feeds?|answers|related-readings))?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
+zhihu-next = type=http-response,pattern=^https?://api\.zhihu\.com/next(-data|-render)?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
+zhihu-detail = type=http-response,pattern=^https?://(api|page-info)\.zhihu\.com/(answers|articles)/v\d+/\d+/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
+zhihu-related = type=http-response,pattern=^https?://(api|www|zhuanlan)\.zhihu\.com/(appview/)?(api/(v\d+/)?)?(answers|articles)/\d+/(recommendations?|related-readings)/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
+zhihu-comments = type=http-response,pattern=^https?://(api|www)\.zhihu\.com/(api/v\d+/)?(comment_v\d+/)?(answers|questions|articles|pins|comments?)/\d+/(root_|child_|abstract_)?comments?/?(\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/af83f3a117e7f464bc14a25b64c47a3e94e4d57d/js/zhihu.js
 
 [MITM]
 hostname = %APPEND% api.zhihu.com,www.zhihu.com,web-render.zhihu.com,page-info.zhihu.com,zhuanlan.zhihu.com

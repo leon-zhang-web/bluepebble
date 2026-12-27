@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "all.sgmodule"
-REPO = "luoquanquan/bluepebble"
+REPO = "leon-zhang-web/bluepebble"
 RAW = f"https://raw.githubusercontent.com/{REPO}/"
 SECTIONS = ("Rule", "URL Rewrite", "Body Rewrite", "Script", "MITM")
 

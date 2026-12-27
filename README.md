@@ -1,13 +1,13 @@
 # Blue Pebble
 
-[使用说明与独立订阅](modules/README.md) · [构建记录](https://github.com/luoquanquan/bluepebble/actions/workflows/build.yml) · [更新记录](https://github.com/luoquanquan/bluepebble/commits/main/)
+[使用说明与独立订阅](modules/README.md) · [构建记录](https://github.com/leon-zhang-web/bluepebble/actions/workflows/build.yml) · [更新记录](https://github.com/leon-zhang-web/bluepebble/commits/main/)
 
 ## 全量订阅
 
 在「配置 → 模块」中添加并启用以下远程地址。当前收录知乎去广告。新增模块会随合集一起更新，无需逐个导入。
 
 ```text
-https://raw.githubusercontent.com/luoquanquan/bluepebble/main/all.sgmodule
+https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/all.sgmodule
 ```
 
 首次使用请按[安装说明](modules/README.md)配置 HTTPS 解密。在支持模块自动更新的版本中，开启模块的后台更新，或定期手动更新。全量订阅会一起启用所有收录的规则，新版本可能扩大解密域名范围。希望逐项控制时，请选择独立订阅。请勿同时启用合集和已收录的独立模块。

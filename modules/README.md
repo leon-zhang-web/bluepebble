@@ -5,7 +5,7 @@
 在 Shadowrocket 的「配置 → 模块」中添加并启用以下远程模块。无需替换现有主配置。已经单独订阅知乎的用户，切换到合集时请停用原模块。
 
 ```text
-https://raw.githubusercontent.com/luoquanquan/bluepebble/main/all.sgmodule
+https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/all.sgmodule
 ```
 
 - 首次使用按下方说明配置 HTTPS 解密。核对[合集](../all.sgmodule)末尾的主机名列表以及其他已启用的模块。
@@ -17,14 +17,14 @@ https://raw.githubusercontent.com/luoquanquan/bluepebble/main/all.sgmodule
 
 | 模块 | 下载 | 源码 | 需要 HTTPS 解密 |
 | --- | --- | --- | --- |
-| 知乎去广告 | [订阅地址](https://raw.githubusercontent.com/luoquanquan/bluepebble/main/modules/ZhihuBlock.sgmodule) | [规则](ZhihuBlock.sgmodule) · [脚本](../js/zhihu.js) | 是 |
+| 知乎去广告 | [订阅地址](https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/ZhihuBlock.sgmodule) | [规则](ZhihuBlock.sgmodule) · [脚本](../js/zhihu.js) | 是 |
 
 ## 知乎去广告
 
 在 Shadowrocket 的「配置 → 模块」中添加以下远程模块。已有其他知乎去广告模块时，先停用旧模块，避免同一请求被多次改写。
 
 ```text
-https://raw.githubusercontent.com/luoquanquan/bluepebble/main/modules/ZhihuBlock.sgmodule
+https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/ZhihuBlock.sgmodule
 ```
 
 1. 启用模块，检查当前配置的 HTTPS 解密范围。本模块追加 `api.zhihu.com`、`www.zhihu.com`、`web-render.zhihu.com`、`page-info.zhihu.com`、`zhuanlan.zhihu.com`。其他模块可能追加更多主机。

@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = (ROOT / "modules/ZhihuBlock.sgmodule").read_text(encoding="utf-8")
 SCRIPT = (ROOT / "js/zhihu.js").read_text(encoding="utf-8")
-SCRIPT_URL = "https://raw.githubusercontent.com/luoquanquan/bluepebble/main/js/zhihu.js"
+SCRIPT_URL = "https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/zhihu.js"
 API = "https://api.zhihu.com"
 WEB = "https://www.zhihu.com/api/v4"
 FEED = API + "/topstory/recommend?limit=20"
