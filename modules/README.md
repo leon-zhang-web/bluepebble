@@ -21,6 +21,9 @@ https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/all.sgmodule
 | B 站去广告 | [订阅地址](https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/Bilibili.sgmodule) | [规则](Bilibili.sgmodule) · [JSON](../js/bilibili.js) · [gRPC](../js/bilibili-grpc.js) | 是，gRPC 还需要 HTTP/2 解密 |
 | 百度地图开屏 | [订阅地址](https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/BaiduMap.sgmodule) | [规则](BaiduMap.sgmodule) | 是 |
 | 百度网盘开屏 | [订阅地址](https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/BaiduNetdisk.sgmodule) | [规则](BaiduNetdisk.sgmodule) | 是，域名规则可独立生效 |
+| 高德地图开屏 | [订阅地址](https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/AMap.sgmodule) | [规则](AMap.sgmodule) | 是，域名规则可独立生效 |
+| 美团开屏 | [订阅地址](https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/Meituan.sgmodule) | [规则](Meituan.sgmodule) · [脚本](../js/meituan.js) | 是，域名规则可独立生效 |
+| QQ 音乐开屏 | [订阅地址](https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/modules/QQMusic.sgmodule) | [规则](QQMusic.sgmodule) | 是，域名规则可独立生效 |
 
 ## 安装与验证
 
@@ -51,6 +54,26 @@ https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/all.sgmodule
 过滤首页、短视频、搜索、动态、视频相关推荐、评论和直播间中有明确标记的广告。按接口处理 JSON 和 gRPC，保留普通视频、弹幕与播放地址。仅对列出的 gRPC 请求协商未压缩响应，遇到压缩帧、多帧、异常数据或不支持的结构时原样放行。这些接口的响应上限为 4 MiB。视频内嵌推广无法通过这些规则过滤。
 
 接口参考 [Biliverse 的响应处理](https://github.com/Biliverse/ADBlock/blob/main/src/process/Response.mjs) 和 [Protobuf 定义](https://github.com/Biliverse/protobuf)。
+
+### 高德地图
+
+拦截 `optimus-ads.amap.com` 及其已知 CDN 别名。解密 `m5.amap.com` 和 `amap-aos-info-nogw.amap.com`，匹配开屏清单、实时投放及广告启动配置。保留其他增值服务、定位和导航接口。更新后可检查地点搜索和路线规划。
+
+参考[原项目的开屏规则](https://github.com/deezertidal/shadowrocket-rules/blob/main/modules/AdBlock.module)和 [fmz200 的高德规则](https://github.com/fmz200/wool_scripts/blob/main/Shadowrocket/module/split/partG/AutoNavi.srmodule)。
+
+### 美团
+
+覆盖美团及外卖。过滤商城开屏、外卖启动图片、带独立 `ad` 参数的 `appstatus` 请求和品牌广告素材。对混合启动接口 `loadInfo`，脚本只清空 `data.startpicture` 下的 `ad`、`mk` 数组或直接返回的开屏数组。响应上限 2 MiB，异常或未知结构原样放行。
+
+解密 `mall.meituan.com`、`www.meituan.com`、`wmapi.meituan.com`、`img.meituan.net`、`s3plus.meituan.net` 和 `flowplus.meituan.net`。同一主机上的其他 HTTPS 请求也在解密范围内。共享广告域名和素材规则可能影响其他美团系应用。更新后可检查门店、商品图、购物车和订单列表。
+
+参考 [fmz200 的美团和外卖规则](https://github.com/fmz200/wool_scripts/blob/main/Shadowrocket/module/split/partM/Meituan-MeituanWaimai.srmodule)、[商城开屏接口](https://github.com/osuphi/shadowrocket-startup-ads/blob/main/StartupAds.module)、[美团主站参数](https://github.com/ihxperfect/loon-plugin/blob/main/startingad.plugin)和 [blackmatrix7 的启动响应字段](https://github.com/blackmatrix7/ios_rule_script/blob/master/script/startup/startup.js)。
+
+### QQ 音乐
+
+过滤腾讯音乐广告域名，解密 `y.gtimg.cn` 和 `music.y.qq.com`，按目录和接口匹配开屏素材与广告配置。对直连 IP 仅匹配明文 HTTP 的开屏素材路径。共享广告服务也可能影响其他腾讯音乐应用。更新后可检查搜索、封面、播放、歌词和切歌。
+
+参考 [fmz200 的 QQ 音乐规则](https://github.com/fmz200/wool_scripts/blob/main/Shadowrocket/module/split/partQ/QQMusic.srmodule)和[原项目的素材路径](https://github.com/deezertidal/shadowrocket-rules/blob/main/modules/AdBlock.module)。
 
 ### 百度地图
 

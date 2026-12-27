@@ -1,0 +1,15 @@
+#!name=高德地图开屏去广告
+#!desc=拦截开屏投放、启动广告和专用广告素材。保留定位、路线规划和导航接口。
+#!homepage=https://github.com/leon-zhang-web/bluepebble
+
+[Rule]
+DOMAIN,optimus-ads.amap.com,REJECT
+DOMAIN,optimus-ads.amap.com.w.alikunlun.com,REJECT
+
+[URL Rewrite]
+# 限定广告接口，保留同一主机下的其他增值服务和启动配置。
+^https?://(?:m5|amap-aos-info-nogw)\.amap\.com(?::(?:80|443))?/ws/(?:valueadded|aos)/alimama/splash_screen(?:_rt)?(?:/|\?|$) - reject-dict
+^https?://m5\.amap\.com(?::(?:80|443))?/ws/shield/dsp/app/startup/init/?(?:\?|$) - reject-dict
+
+[MITM]
+hostname = %APPEND% m5.amap.com,amap-aos-info-nogw.amap.com

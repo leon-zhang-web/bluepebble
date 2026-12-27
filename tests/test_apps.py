@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from scripts.build import merge
+
 ROOT = Path(__file__).resolve().parents[1]
 JSC = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
 ENGINES = [name for name in (shutil.which("node"), str(JSC) if JSC.exists() else None) if name]
@@ -56,6 +58,89 @@ def frame(data):
 
 
 class AppTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.sources = {p.stem: p.read_text(encoding="utf-8")
+                       for p in sorted((ROOT / "modules").glob("*.sgmodule"))}
+        cls.bundle = merge(cls.sources.items(), pin=lambda url: url)
+
+    def check_routes(self, name, actions, allowed):
+        for source in (self.sources[name], self.bundle):
+            hosts = source.split("hostname = %APPEND% ")[1].strip().split(",")
+            for action, urls in actions.items():
+                for url in urls:
+                    self.assertEqual(routes(source, url), [action], url)
+                    if url.startswith("https://") and action != "REJECT":
+                        self.assertIn(urlsplit(url).hostname, hosts, url)
+            for url in allowed:
+                self.assertEqual(routes(source, url), [], url)
+
+    def test_amap_startup(self):
+        core = "https://m5.amap.com/ws/"
+        ads = "https://amap-aos-info-nogw.amap.com:443/ws/aos/alimama/"
+        self.check_routes("AMap", {
+            "REJECT": ["https://optimus-ads.amap.com/uploadimg/a.gif",
+                       "https://optimus-ads.amap.com.w.alikunlun.com/"],
+            "reject-dict": [core + "valueadded/alimama/splash_screen/?city=1",
+                            core + "shield/dsp/app/startup/init?build=1",
+                            ads + "splash_screen_rt", ads + "splash_screen?x=1"],
+        }, [core + "mapapi/navigation/auto", core + "shield/search/poi",
+            core + "shield/dsp/app/startup/initiate", core + "valueadded/traffic",
+            ads + "splash_screen_rtx", "https://apilocate.amap.com/",
+            "https://optimus-ads.amap.com.other.org/", "https://m5.amap.com/?url=" + ads + "splash_screen"])
+
+    def test_meituan_startup(self):
+        api = "https://wmapi.meituan.com/api/v12/"
+        status = "https://www.meituan.com/api/v7/appstatus?"
+        img = "https://img.meituan.net/"
+        cdn = "https://s3plus.meituan.net/v1/mss_123/"
+        self.check_routes("Meituan", {
+            "REJECT": ["https://mads.meituan.com/", "https://ad.e.waimai.sankuai.com/"],
+            "reject-dict": [api + "openscreen?ad=1", api + "startpicture",
+                            "https://mall.meituan.com/api/c/homepage/splash/?x=1",
+                            status + "ad", status + "x=1&ad=1&v=12"],
+            "meituan-startup": [api + "loadInfo?a=1", "https://wmapi.meituan.com:443/api/v7/loadInfo/"],
+            "reject": [img + "bizad/bizad_brandCpt_123.jpg.webp", img + "adunion/a.gif",
+                       img + "midas/abc.jpg?x=1", img + "brandCpt/a.png",
+                       cdn + "linglong/a-b.mp4?x=1", cdn + "brandcpt-vedio/file.zip",
+                       "https://flowplus.meituan.net/v2/abc/linglong/123.jpg"],
+        }, [status + "address=1", status + "next=ad", status + "x=1%26ad=1",
+            api + "order/submit", api + "pay", api + "loadInfoExtra", api + "startpicture2",
+            api + "address/list", "https://mall.meituan.com/api/c/homepage/splashHistory",
+            img + "wmerchantpic/shop.jpg", img + "food/a.jpg?next=/bizad/foo.jpg",
+            cdn + "menu/abc.mp4", cdn + "waimai-alita/file.zip", "https://mads.meituan.com.example.org/"])
+
+    def test_meituan_response(self):
+        url = "https://wmapi.meituan.com/api/v7/loadInfo?test=1"
+        def payload(picture):
+            return {"code": 0, "data": {"startpicture": picture, "ad": [1], "mk": [1],
+                    "id": 9223372036854775807, "text": "42", "nested": {"startpicture": {"ad": [1]}}}}
+        cases = []
+        for before, after in [({"ad": [1], "mk": [2], "extra": 1}, {"ad": [], "mk": [], "extra": 1}),
+                              ({"mk": [{"id": 123}]}, {"mk": []}), ([1, 2], [])]:
+            cases.append((url, json.dumps(payload(before)), 200, payload(after)))
+        for raw in ("invalid", "{}", '{"code":1,"data":{"startpicture":{"ad":[1]}}}',
+                    json.dumps(payload({"ad": [], "unrelated": [1]})), json.dumps(payload(None)),
+                    json.dumps(payload({"ad": "unknown"})), json.dumps(payload({"ad": [1], "s": "__bp_mt_number__1"}))):
+            cases.append((url, raw, 200, None))
+        cases.append((url, json.dumps(payload({"ad": [1]})), 503, None))
+        self.run_cases("meituan.js", cases)
+
+    def test_qqmusic_startup(self):
+        api = "https://music.y.qq.com/maproxy/"
+        img = "https://y.gtimg.cn/music/common/upload/"
+        self.check_routes("QQMusic", {
+            "REJECT": ["https://" + host + "/" for host in ("ad.tencentmusic.com", "adcdn.tencentmusic.com",
+                       "adcdn6.tencentmusic.com", "tmead.y.qq.com", "tmeadbak.y.qq.com", "tmeadcomm.y.qq.com")],
+            "reject": [img + "t_splash_info/banner.jpg", img + "targeted_ads/a.jpg",
+                       "https://y.gtimg.cn:443/music/common//upload/t_splash_info/video.mp4?x=1",
+                       "http://192.0.2.20:80/music/common/upload/t_splash_info/file",
+                       api + "getPbCompressAd?x=1"],
+        }, [api + "getPbCompressInfo", api + "getPbCompressAdExtra", img + "album/cover.jpg",
+            img + "t_splash_info_backup/cover.jpg", "https://u.y.qq.com/cgi-bin/musicu.fcg",
+            "https://isure.stream.qqmusic.qq.com/song.m4a", "https://music.y.qq.com/lyric",
+            "https://ad.tencentmusic.com.example.org/", "https://y.gtimg.cn/other?q=" + img + "t_splash_info/"])
+
     def test_baidu_scope(self):
         maps = (ROOT / "modules/BaiduMap.sgmodule").read_text(encoding="utf-8")
         disk = (ROOT / "modules/BaiduNetdisk.sgmodule").read_text(encoding="utf-8")
