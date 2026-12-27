@@ -17,6 +17,9 @@ RPC = "https://grpc.biliapi.net/bilibili."
 MAP = "https://newclient.map.baidu.com/client/phpui2/"
 PAN = "https://pan.baidu.com"
 CDN = "https://issuecdn.baidupcs.com/issue/netdisk/"
+SPLASH_PATHS = ("v2/index/splash", "v2/splash/list", "v2/splash/show", "v2/splash/brand/list",
+                "v2/splash/brand/show", "v2/splash/event/list", "v2/splash/event/list2",
+                "v2/splash/ad/list", "v2/splash/topview/list")
 BILI = (ROOT / "modules/Bilibili.sgmodule").read_text(encoding="utf-8")
 
 
@@ -84,25 +87,35 @@ class AppTests(unittest.TestCase):
             self.assertEqual(routes(maps, url), [], url)
 
     def test_splash_routes(self):
+        hosts = BILI.split("hostname = %APPEND% ")[1].strip().split(",")
+        for host in ("i0.hdslb.com", "i1.hdslb.com", "i2.hdslb.com"):
+            self.assertIn(host, hosts)
         for host in ("app.bilibili.com", "app.biliapi.net", "app.biliapi.com"):
-            for path in ("list", "show", "brand/list", "event/list2", "event/list"):
+            self.assertIn(host, hosts)
+            for path in (*SPLASH_PATHS, "resource/peak/download"):
                 for port in ("", ":443"):
                     for tail in ("", "?build=1", "/?ts=1"):
-                        url = f"https://{host}{port}/x/v2/splash/{path}{tail}"
-                        self.assertEqual(routes(BILI, url), ["reject-dict"], url)
+                        url = f"https://{host}{port}/x/{path}{tail}"
+                        self.assertEqual(routes(BILI, url), ["bili-splash"], url)
         prefix = "https://upos-sz-static.bilivideo.com/ssaxcode/89/jl/"
         img = "https://i0.hdslb.com/bfs/"
         for url in (prefix + "a1234-1-SPLASH.mp4?token=1",
                     "http://192.0.2.8:8000/v1/resource/a1234-1-SPLASH",
-                    img + "sycp/creative_img/202608/ad.webp"):
+                    "https://upos-sz-static.bilivideo.com/ssaxcode/23/ab/cd/123-9-SPLASH.mp4",
+                    img + "sycp/creative_img/202608/ad.webp",
+                    "https://i1.hdslb.com/bfs/sycp_brand/202612/banner.png@2x.webp",
+                    "https://i2.hdslb.com/bfs/sycp/creative_img/asset?format=avif"):
             self.assertEqual(routes(BILI, url), ["reject"], url)
         for url in (prefix + "a1234-1-VIDEO.mp4", prefix + "x-1-SPLASH-extra.mp4",
                     img + "archive/cover.webp", img + "face/avatar.jpg",
+                    APP + "/x/v2/index/splash/other", APP + "/x/resource/peak/downloads",
+                    APP + "/x/resource/show/tab/v2", APP + "/x/v2/splash/ad/listmore",
+                    "https://i2.hdslb.com/bfs/archive/cover.jpg?asset=/bfs/sycp_brand/abc",
+                    "https://i1.hdslb.com/bfs/sycp_branding/file.png",
                     APP + "/x/v2/splash/brand/listing", APP + "/x/v2/splash/list/history"):
             self.assertEqual(routes(BILI, url), [], url)
 
     def test_bili_scope(self):
-        self.assertEqual(routes(BILI, APP + "/x/v2/splash/show?a=1"), ["reject-dict"])
         self.assertEqual(routes(BILI, WEB + "/x/vip/ads/materials"), ["reject-dict"])
         self.assertIn("binary-body-mode=1", BILI)
         for url in (WEB + "/x/player/wbi/playurl", WEB + "/x/v2/dm/list.so", APP + "/x/v2/account/myinfo",
@@ -141,6 +154,56 @@ class AppTests(unittest.TestCase):
                     if actual is not None and not binary:
                         actual = json.loads(actual)
                     self.assertEqual(actual, expected)
+
+    def test_splash_responses(self):
+        video_id = 9223372036854775806
+        metadata = {"keep_ids": [video_id], "splash_request_id": "test", "pull_interval": 900}
+        material = {"id": video_id, "begin_time": 1760000000, "end_time": 1900000000,
+                    "duration": 5, "enable_pre_download": True, "is_ad": True}
+        expired = dict(material, duration=0, begin_time=1, end_time=2, enable_pre_download=False)
+        raw = {"code": 0, "message": "OK", "data": dict(metadata, list=[material, None, {"splash_content": material}],
+               max_time=5, min_interval=900, forcibly=True, show=[1], preload={"ad": 2}, account={},
+               event_list=[1], brand_list=[1], topview_list=[2], ad_list=[3])}
+        expected = {"code": 0, "message": "OK", "data": dict(metadata, list=[expired, None, {"splash_content": expired}],
+                    max_time=0, min_interval=86400, forcibly=False)}
+        cases = [(APP + "/x/" + path + "/?build=1", json.dumps(raw), 200, expected) for path in SPLASH_PATHS]
+        url = APP + "/x/v2/splash/list"
+        for malformed in ("", "invalid", '{"data":null}', '{"code":-1,"data":{"show":[1]}}',
+                          '{"data":{"unrelated":true}}', '{"data":{"list":[null,{"id":42}]}}'):
+            cases.append((url, malformed, 200, None))
+        cases.append((url, json.dumps(raw), 500, None))
+        check = url + "?bluepebble=check"
+        self.assertEqual(routes(BILI, check), ["bili-splash"])
+        cases.extend([(check, "server body", 200, {"bluepebble": "splash-v3"}),
+                      (url + "?next=bluepebble=check", json.dumps(raw), 200, expected)])
+        peak = "https://app.biliapi.net:443/x/resource/peak/download?build=1"
+        other = [{"type": "skin", "list": [material]}, {"type": "egg", "list": [1]}, None]
+        def resources(items):
+            return {"data": {"resource": [*other, {"type": "brand_splash", "list": items, "id": video_id}]}}
+        cases.append((peak, json.dumps(resources([material])), 200, resources([])))
+        cases.append((peak, json.dumps({"data": {"resource": other}}), 200, None))
+        self.run_cases("bilibili.js", cases)
+
+    def test_splash_large_list(self):
+        self.assertRegex(BILI, r"bili-splash = .*max-size=8388608,")
+        program = """
+        const $request = {url:"https://app.bilibili.com/x/v2/splash/list?build=123"};
+        const ad = {duration:5, enable_pre_download:true, id:"ID", url:"x".repeat(8192)};
+        const input = JSON.stringify({code:0, data:{list:Array(600).fill(ad)}})
+          .replace(/"ID"/g, "9223372036854775806");
+        const $response = {body:input, status:200};
+        let calls = 0;
+        const $done = ({body}) => {
+          calls++;
+          if (!body || body.split("9223372036854775806").length !== 601) throw Error("lost ids");
+          const list = JSON.parse(body).data.list;
+          if (list.length !== 600 || list.some(a => a.duration || a.enable_pre_download)) throw Error("active ad");
+        };
+        %s
+        if (calls !== 1) throw Error("callback count");
+        """ % (ROOT / "js/bilibili.js").read_text(encoding="utf-8")
+        for engine in ENGINES:
+            subprocess.check_call([engine, "-e", program], timeout=10)
 
     def test_bili_json(self):
         cases = []

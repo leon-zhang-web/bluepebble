@@ -3,12 +3,10 @@
 #!homepage=https://github.com/leon-zhang-web/bluepebble
 
 [URL Rewrite]
-# 在下载响应体前处理开屏清单、展示、品牌和活动接口。
-^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))(?::(?:80|443))?/x/v2/splash/(?:show|list|brand/list|event/list2?)/?(?:\?|$) - reject-dict
 # 已缓存素材地址时拦截开屏视频和广告创意，保留普通视频分片及封面。
-^https?://upos-sz-static\.bilivideo\.com(?::(?:80|443))?/ssaxcode/[\w-]+/[\w-]+/[\w-]+-\d+-SPLASH(?:\.mp4)?(?:\?|$) - reject
+^https?://upos-sz-static\.bilivideo\.com(?::(?:80|443))?/ssaxcode/(?:[\w-]+/)+[\w-]+-\d+-SPLASH(?:\.mp4)?(?:\?|$) - reject
 ^http://(?:\d{1,3}\.){3}\d{1,3}:8000/v1/resource/[\w-]+-\d+-SPLASH(?:\.mp4)?(?:\?|$) - reject
-^https?://i0\.hdslb\.com(?::(?:80|443))?/bfs/sycp/creative_img/[^?#]+\.(?:webp|png|jpe?g|gif|json)(?:\?|$) - reject
+^https?://i[012]\.hdslb\.com(?::(?:80|443))?/bfs/(?:sycp/creative_img|sycp_brand)/[^?#]+(?:\?|$) - reject
 ^https?://api\.(?:bilibili\.com|biliapi\.net)/x/vip/ads/materials/?(?:\?|$) - reject-dict
 
 [Header Rewrite]
@@ -16,6 +14,8 @@
 http-request ^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:app\.(?:view(?:unite)?\.v1\.View/(?:View|RelatesFeed)|dynamic\.v2\.Dynamic/Dyn(?:All|Video))|main\.community\.reply\.v1\.Reply/MainList|polymer\.app\.search\.v1\.Search/SearchAll)(?:\?|$) header-replace grpc-accept-encoding identity
 
 [Script]
+# 保留清单 ID，停用开屏排期和预下载。通用预加载只清理品牌开屏。
+bili-splash = type=http-response,pattern=^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))(?::(?:80|443))?/x/(?:v2/(?:index/splash|splash/(?:list|show|brand/(?:list|show)|event/list2?|ad/list|topview/list))|resource/peak/download)/?(?:\?|$),requires-body=1,max-size=8388608,engine=webview,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
 bili-app = type=http-response,pattern=^https?://app\.(?:bilibili\.com|biliapi\.(?:net|com))/x/v2/(?:feed/index(?:/(?:relate/)?story)?|search/(?:square|type|search)|view(?:/related)?)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
 bili-web = type=http-response,pattern=^https?://api\.(?:bilibili\.com|biliapi\.net)/(?:x/(?:web-interface/(?:wbi/)?(?:index/top/feed/rcmd|search/(?:all/v2|type)|archive/related)|polymer/web-dynamic/v1/feed/all|v2/reply(?:/wbi)?(?:/main|/reply)?)|pgc/page/(?:cinema/tab|bangumi))/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
 bili-dynamic = type=http-response,pattern=^https?://api\.vc\.bilibili\.com/dynamic_svr/v1/dynamic_svr/dynamic_(?:history|new)/?(?:\?|$),requires-body=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili.js
@@ -23,4 +23,4 @@ bili-live = type=http-response,pattern=^https?://api\.live\.bilibili\.com/xlive/
 bili-grpc = type=http-response,pattern=^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:app\.(?:view(?:unite)?\.v1\.View/(?:View|RelatesFeed)|dynamic\.v2\.Dynamic/Dyn(?:All|Video))|main\.community\.reply\.v1\.Reply/MainList|polymer\.app\.search\.v1\.Search/SearchAll)(?:\?|$),requires-body=1,binary-body-mode=1,max-size=4194304,script-path=https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/js/bilibili-grpc.js
 
 [MITM]
-hostname = %APPEND% app.bilibili.com,app.biliapi.net,app.biliapi.com,api.bilibili.com,api.biliapi.net,api.vc.bilibili.com,api.live.bilibili.com,grpc.biliapi.net,upos-sz-static.bilivideo.com,i0.hdslb.com
+hostname = %APPEND% app.bilibili.com,app.biliapi.net,app.biliapi.com,api.bilibili.com,api.biliapi.net,api.vc.bilibili.com,api.live.bilibili.com,grpc.biliapi.net,upos-sz-static.bilivideo.com,i0.hdslb.com,i1.hdslb.com,i2.hdslb.com

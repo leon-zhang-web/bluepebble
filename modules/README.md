@@ -26,19 +26,29 @@ https://raw.githubusercontent.com/leon-zhang-web/bluepebble/main/all.sgmodule
 
 在「配置 → 模块」中添加合集或所需的独立订阅。在当前配置中启用 HTTPS 解密，核对模块末尾的主机名，并使用自己在本机生成并信任的证书。B 站的 gRPC 过滤还需要客户端支持并启用 [HTTP/2 解密](https://lowertop.github.io/Shadowrocket/)。更新后重新连接并彻底退出目标应用再启动。已有的本地开屏缓存可能要等待应用重新拉取才会消失。
 
-以下三个模块使用[合成样本测试](../tests/test_apps.py)，尚未经过 iOS 真机验证。遇到问题时可停用合集，分别启用独立模块定位原因。
+自动化测试使用[合成样本](../tests/test_apps.py)，结果仍需在实际设备上验证。遇到问题时可停用合集，分别启用独立模块定位原因。
 
 ### 更新后仍有开屏广告
 
-1. 确认启用的是本页的订阅地址。旧账号的合集不会同步本仓库。手动更新模块，查看模块内容中是否已有 `tam-ogel` 和 `-SPLASH` 两个标记。
+1. 确认启用的是本页的订阅地址。旧账号的合集不会同步本仓库。手动更新模块，查看模块内容中是否已有 `tam-ogel` 和 `bili-splash` 两个标记。
 2. 检查 Shadowrocket 的全局路由是否为「配置」，并核对当前配置的 HTTPS 解密与证书信任状态。[使用手册](https://lowertop.github.io/Shadowrocket/)说明了重写拒绝策略在其他路由模式下的限制。
 3. 重新连接，彻底关闭应用后再打开。如果仍有广告，请仅反馈应用版本、是否有跳过按钮以及连接记录中的域名和命中情况。无需提供位置、查询参数、账号或完整抓包。本地缓存的素材不一定触发网络请求。
 
 ### B 站
 
-对开屏展示、预加载、品牌和活动接口直接返回空对象。会同时跳过部分节日启动动画。新增解密主机 `upos-sz-static.bilivideo.com` 和 `i0.hdslb.com`，仅按开屏视频文件名和广告创意路径拦截素材。参考[开屏请求记录](https://github.com/UserC23/bilibili-ads-loon)及[素材地址样例](https://github.com/pskdje/bilibili-API-collect/blob/main/docs/APP_widget/splash.md)。
+**手机自检**　更新模块并重新连接后，在 Safari 打开[开屏脚本自检](https://app.bilibili.com/x/v2/splash/list?bluepebble=check)。这会向 B 站请求一次开屏接口。仅该自检地址会用内置样例测试脚本，成功时页面显示 `{"bluepebble":"splash-v3"}`。脚本不读取账号信息或上传诊断结果。
 
-过滤首页、短视频、搜索、动态、视频相关推荐、评论和直播间中有明确标记的广告。按接口处理 JSON 和 gRPC，保留普通视频、弹幕与播放地址。仅对列出的 gRPC 请求协商未压缩响应，遇到压缩帧、多帧、异常数据或不支持的结构时原样放行。响应上限 4 MiB。视频内嵌推广无法通过这些规则过滤。
+- 看到 `splash-v3` 说明这次 Safari 请求命中了新版脚本。再从后台划掉 B 站，联网启动，让应用刷新清单，稍后再次冷启动。Safari 的结果无法证明 App 的请求也走了相同路径。
+- 没看到标记时，检查模块中是否包含 `bili-splash`、是否启用 HTTPS 解密、脚本能否下载，以及有无其他模块同时处理开屏。不要发送页面原文。
+- 若断开 Wi-Fi 和蜂窝网络后仍可冷启动播放商业广告，说明本地已有可展示的素材。网络规则无法直接删除 App 内的文件。可以只清理 B 站的普通缓存，保留离线视频。恢复联网后如仍有广告，请反馈 B 站版本和连接记录中是否出现 `/x/v2/splash/` 或 `/x/v2/index/splash`。
+
+开屏规则保留原清单 ID 和刷新周期，让已有展示时段过期，关闭预下载并移除展示、活动和预加载字段。覆盖 `/x/v2/index/splash` 及 `/x/v2/splash/` 下的普通、品牌、活动、广告和 TopView 接口。通用启动资源 `/x/resource/peak/download` 仅清空 `brand_splash` 列表。部分节日启动画面也会被过滤。
+
+开屏脚本的响应上限为 8 MiB。素材规则在 `upos-sz-static.bilivideo.com` 和直连资源路径按开屏视频文件名匹配，在 `i0.hdslb.com`、`i1.hdslb.com`、`i2.hdslb.com` 按广告创意和品牌目录匹配。后两个图片域名新增到 HTTPS 解密范围，普通头像和封面不在拦截路径内。
+
+参考[开屏时段处理](https://github.com/May-3/adblock-rules/blob/main/scripts/bilibili-splash.js)、[开屏请求与图片域名](https://github.com/UserC23/bilibili-ads-loon)、[预加载资源](https://github.com/beckyeeky/bilibili-cleaner-loon/blob/main/bilibili_cleaner.js)和[开屏响应样例](https://github.com/pskdje/bilibili-API-collect/blob/main/docs/APP_widget/splash.md)。
+
+过滤首页、短视频、搜索、动态、视频相关推荐、评论和直播间中有明确标记的广告。按接口处理 JSON 和 gRPC，保留普通视频、弹幕与播放地址。仅对列出的 gRPC 请求协商未压缩响应，遇到压缩帧、多帧、异常数据或不支持的结构时原样放行。这些接口的响应上限为 4 MiB。视频内嵌推广无法通过这些规则过滤。
 
 接口参考 [Biliverse 的响应处理](https://github.com/Biliverse/ADBlock/blob/main/src/process/Response.mjs) 和 [Protobuf 定义](https://github.com/Biliverse/protobuf)。
 
