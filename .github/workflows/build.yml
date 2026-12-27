@@ -1,0 +1,54 @@
+name: Build collection
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bluepebble-collection-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check scripts and build
+        run: |
+          find js -type f -name '*.js' -print0 | xargs -0 -r -n 1 node --check
+          python3 -B scripts/build.py
+          python3 -B -m unittest discover -s tests -v
+          python3 -B scripts/build.py --check
+
+  publish:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Publish only when the collection changes
+        run: |
+          python3 -B scripts/build.py
+          git add -- all.sgmodule
+          if git diff --cached --quiet; then
+            echo "Collection is up to date"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'build: update all.sgmodule'
+          git push origin HEAD:main

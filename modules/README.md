@@ -1,5 +1,20 @@
 # 模块目录
 
+## 全量订阅
+
+在 Shadowrocket 的「配置 → 模块」中添加并启用以下远程模块。无需替换现有主配置。已经单独订阅知乎的用户，切换到合集时请停用原模块。
+
+```text
+https://raw.githubusercontent.com/luoquanquan/bluepebble/main/all.sgmodule
+```
+
+- 首次使用按下方说明配置 HTTPS 解密。核对[合集](../all.sgmodule)末尾的主机名列表以及其他已启用的模块。
+- 支持自动更新的客户端可在「设置 → 模块」中开启自动后台更新。若未开启或后台刷新受限，可在模块列表手动更新合集。
+- 新模块会随合集更新一同启用，可能新增需要解密的主机名。合集只有一个开关，需要逐项选择时请使用下方的独立订阅。
+- 以下各项均已收录，无需重复安装。
+
+## 独立订阅
+
 | 模块 | 下载 | 源码 | 需要 HTTPS 解密 |
 | --- | --- | --- | --- |
 | 知乎去广告 | [订阅地址](https://raw.githubusercontent.com/luoquanquan/bluepebble/main/modules/ZhihuBlock.sgmodule) | [规则](ZhihuBlock.sgmodule) · [脚本](../js/zhihu.js) | 是 |
